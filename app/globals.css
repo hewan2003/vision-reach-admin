@@ -1,13 +1,12 @@
+/* Always light -- this is an internal admin tool, not following system
+   dark mode preference. color-scheme: light also keeps native browser UI
+   (scrollbars, form controls) from rendering dark on a dark-mode system. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --border: #e5e7eb;
+  --muted-foreground: #6b7280;
 }
 
 html {
@@ -42,8 +41,217 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* --- VisionReach Admin --- */
+
+.authPage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.authCard {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.authCard h1 {
+  font-size: 20px;
+}
+
+.authSubtitle {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  margin-top: -8px;
+}
+
+.authCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.authCard input {
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.authCard button {
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: #005aff;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.authCard button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.authError {
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.shellHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 800;
+}
+
+.shellBody {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  color: #005aff;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pageHead h1 {
+  font-size: 22px;
+}
+
+.lead {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+thead th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badgeOk {
+  background: #5cc8f01a;
+  color: #005aff;
+}
+
+.badgeWarn {
+  background: #fff0e0;
+  color: #ea580c;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.detailCard {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.detailCard h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+  margin-bottom: 10px;
+}
+
+.detailCard dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+
+.detailCard dt {
+  color: var(--muted-foreground);
+}
+
+.downloadRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.downloadRow button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.downloadRow button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

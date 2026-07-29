@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VisionReach Admin
 
-## Getting Started
+Standalone Next.js app for reviewing VisionReach retinal scan predictions and downloading the originally uploaded images. Separate from the mobile app and backend — its own project, own deploy.
 
-First, run the development server:
+## Setup
+
+1. Make sure the Supabase project + schema from `../backend/migrations/0001_init.sql` already exist (same Supabase project the mobile app and backend use).
+2. Promote your own account to admin so you can log in here — in the Supabase SQL editor:
+   ```sql
+   update public.profiles set is_admin = true where email = 'you@example.com';
+   ```
+3. Fill in `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+   ```
+   (`NEXT_PUBLIC_API_BASE_URL` should point at the deployed backend in production, e.g. `https://vision-reach-backend.vercel.app` — it's used only for the "Download report" button, which calls the backend's `GET /predictions/{id}/report`.)
+
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) — you'll land on `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How access control works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Every route except `/login` requires a session (enforced by `proxy.ts`, Next's request-level gate — this is an optimistic check only, not the real security boundary).
+- Every page additionally calls `requireAdmin()` (`lib/supabase/requireAdmin.ts`), which checks the signed-in user's `profiles.is_admin` flag.
+- The actual boundary is Postgres RLS (`profiles_select_admin` / `predictions_select_admin` / `scan_images_select_admin` policies in `0001_init.sql`) — even if a page-level check were skipped, a non-admin session cannot read other users' rows or images.
+- Downloaded images are private-bucket, 60-second signed URLs generated on click — never a public URL.
 
-## Learn More
+## Deploying
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Same as any Next.js app on Vercel: point a new Vercel project at this `admin/` directory (its own git repo), and set the three env vars above in Project Settings → Environment Variables.
