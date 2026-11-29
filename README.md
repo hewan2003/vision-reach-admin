@@ -1,38 +1,23 @@
-# VisionReach Admin
+# VisionReach Admin Dashboard
 
-Standalone Next.js app for reviewing VisionReach retinal scan predictions and downloading the originally uploaded images. Separate from the mobile app and backend — its own project, own deploy.
+This Next.js dashboard lets authorized administrators review retinal scan results, see optional reference labels, and download the source images and PDF reports.
 
-## Setup
+| Project | What it provides |
+| --- | --- |
+| [Live VisionReach app](https://vision-reach-web.vercel.app/) | The deployed screening interface. |
+| [Web and mobile app](https://github.com/hewan2003/vision-reach-web) | The Expo client for submissions and scan history. |
+| [FastAPI backend](https://github.com/hewan2003/vision-reach-backend) | Setup, database migrations, and report API. |
 
-1. Make sure the Supabase project + schema from `../backend/migrations/0001_init.sql` already exist (same Supabase project the mobile app and backend use).
-2. Promote your own account to admin so you can log in here — in the Supabase SQL editor:
-   ```sql
-   update public.profiles set is_admin = true where email = 'you@example.com';
-   ```
-3. Fill in `.env.local`:
-   ```
+## Run the dashboard locally
+
+1. Follow the [backend setup](https://github.com/hewan2003/vision-reach-backend#configure-supabase-and-the-model-services) and use the same development Supabase project for both clients.
+2. Create a test account. In the Supabase dashboard, set `is_admin` on that account's row in `public.profiles`.
+3. Create a `.env.local` file with the Supabase project URL, a publishable or legacy anon key, and the API URL.
+
+   ```dotenv
    NEXT_PUBLIC_SUPABASE_URL=
    NEXT_PUBLIC_SUPABASE_ANON_KEY=
    NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
    ```
-   (`NEXT_PUBLIC_API_BASE_URL` should point at the deployed backend in production, e.g. `https://vision-reach-backend.vercel.app` — it's used only for the "Download report" button, which calls the backend's `GET /predictions/{id}/report`.)
 
-## Run
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) — you'll land on `/login`.
-
-## How access control works
-
-- Every route except `/login` requires a session (enforced by `proxy.ts`, Next's request-level gate — this is an optimistic check only, not the real security boundary).
-- Every page additionally calls `requireAdmin()` (`lib/supabase/requireAdmin.ts`), which checks the signed-in user's `profiles.is_admin` flag.
-- The actual boundary is Postgres RLS (`profiles_select_admin` / `predictions_select_admin` / `scan_images_select_admin` policies in `0001_init.sql`) — even if a page-level check were skipped, a non-admin session cannot read other users' rows or images.
-- Downloaded images are private-bucket, 60-second signed URLs generated on click — never a public URL.
-
-## Deploying
-
-Same as any Next.js app on Vercel: point a new Vercel project at this `admin/` directory (its own git repo), and set the three env vars above in Project Settings → Environment Variables.
+4. With Node.js 22, run `npm ci` and `npm run dev`. Open [localhost:3000](http://localhost:3000) and sign in with the development admin account.
